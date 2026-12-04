@@ -19,7 +19,7 @@ see [README.md](../README.md).
 | **Product Name** | CAS BACnet Stack Example - B-DAP |
 | **Product Model Number** | CAS BACnet Stack Example - B-DAP |
 | **Application Software Version** | 1.1.1 (`APP_VERSION` in `main.cpp`) |
-| **Firmware Revision** | the linked CAS BACnet Stack version (6.0.23.0 at this Stack Pin) |
+| **Firmware Revision** | the linked CAS BACnet Stack version (6.0.23.0 in v1.1.1) |
 | **BACnet Protocol Version** | 1 |
 | **BACnet Protocol Revision** | 30 |
 
@@ -29,16 +29,19 @@ Multi-State Input) and three commandable output objects (Analog Output, Binary
 Output, Multi-State Output). It answers ReadProperty for every required
 property of every object, accepts WriteProperty to the commandable outputs'
 `Present_Value`, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It
-does **not** implement DM-DAP-B (see section 8 and `TODO.md`). It is a
+is not a router and proxies no devices (see section 8 and `TODO.md`). It is a
 tutorial for implementers of the B-DAP profile.
 
 ## 2. BACnet standardized device profile (Annex L)
 
-**B-DAP - BACnet Device Address Proxy.**
+**B-DAP - BACnet Device Address Proxy.** This is a **Blocked Example**: it
+implements four of the eight BIBBs B-DAP requires - **not the full profile**
+(see section 3). A B-DAP is a router, and this example is not one yet; the
+stack also has no function yet to keep the proxy table across a restart
+(stack #2032).
 
-This device claims exactly one profile. Because the B-DAP requirements are a
-superset of B-GENERAL's, a conformant B-DAP device also satisfies
-**B-GENERAL** (Annex L.8); that is subsumption, not a second claim.
+Because the implemented BIBBs are a superset of B-GENERAL's, this device
+satisfies **B-GENERAL** (Annex L.8); that is subsumption, not a second claim.
 
 ## 3. BIBBs supported (Annex K)
 
@@ -46,9 +49,14 @@ superset of B-GENERAL's, a conformant B-DAP device also satisfies
 |---|---|:---:|
 | DS-RP-B | Data Sharing - ReadProperty - B | ✅ |
 | DS-WP-B | Data Sharing - WriteProperty - B | ✅ |
+| DM-DDB-A | Device Management - Dynamic Device Binding - A | ❌ not implemented - see `TODO.md` |
 | DM-DDB-B | Device Management - Dynamic Device Binding - B | ✅ |
 | DM-DOB-B | Device Management - Dynamic Object Binding - B | ✅ |
+| DM-LM-B | Device Management - List Manipulation - B | ❌ not implemented - see `TODO.md` |
+| NM-RC-B | Network Management - Router Configuration - B | ❌ not implemented: not a router - see section 9 and `TODO.md` |
 | DM-DAP-B | Device Management - Device Address Proxying - B | ❌ not implemented - see section 8 and `TODO.md` |
+
+These eight are the BIBBs Annex L.7 requires of a B-DAP.
 
 No other BIBBs are supported. In particular this device does **not** support
 DS-RPM-B (ReadPropertyMultiple), DS-COV-B, any alarm and event (AE-*) BIBB,
@@ -76,15 +84,13 @@ around.
 ## 5. Segmentation capability
 
 Segmentation is **supported in both directions**
-(`Segmentation_Supported` = `segmented-both`), by the stack: at `6.x` @
-`1e7dffe2b` the customer build compiles `STACK_OPTION_SEGMENTATION` in (stack
-#2992), and this example keeps the stack's defaults - `Max_Segments_Accepted`
+(`Segmentation_Supported` = `segmented-both`), by the stack: its default
+build compiles `STACK_OPTION_SEGMENTATION` in, and this example keeps the stack's defaults - `Max_Segments_Accepted`
 16 and `APDU_Segment_Timeout` 5000 ms, as read from the running device. Table
 12-13 footnote 1: "These properties are required if, and shall be present only
 if, segmentation of any kind is supported" - they are not rows in section 11
 because its generator lists only unconditionally required properties.
-`Max_APDU_Length_Accepted` is 1476 octets, the BACnet/IP maximum. (This section
-used to say `no-segmentation`.)
+`Max_APDU_Length_Accepted` is 1476 octets, the BACnet/IP maximum.
 
 ## 6. Standard object types supported
 
@@ -101,10 +107,11 @@ No object is dynamically creatable or deletable.
 | Multi-State Output | 1 | Indigo | - | `Present_Value` |
 | Network Port | 1 | Vermilion | - | no |
 
-The device instance is configurable at run time with `--deviceID` (BACnet
-requires the device instance to be configurable). Each output's `Present_Value`
+The device instance is configurable at run time with `--deviceID`, and the
+Device's `Object_Name` with `--deviceName` (BACnet requires both to be
+configurable). Each output's `Present_Value`
 is commandable: it is resolved from a 16-slot `Priority_Array` plus a
-`Relinquish_Default`, per section 12.
+`Relinquish_Default` (section 11 lists both).
 
 ## 7. Data link layer options
 
@@ -118,17 +125,18 @@ BACnet/SC, MS/TP, Ethernet (Annex H) and PTP are not supported.
 
 Static device binding is **not supported** for this device's own outbound
 communication - it answers Who-Is/Who-Has and does not initiate any confirmed
-request, so it never needs to bind a peer for its own use.
+request, so it never needs to bind another device for its own use.
 
 **DM-DAP-B (Device Address Proxying - B, Annex K.5.37), the BIBB that gives
 B-DAP its name - answering Who-Is with I-Am on behalf of the devices on a
 proxied network (clause 19.9) - is NOT implemented in this example.** The CAS
-BACnet Stack has never implemented device address proxying (stack CHANGELOG,
-#2346), so a customer-facing export alone would not close it. This is a
-Blocked Example on
-[cas-bacnet-stack#2032](https://github.com/chipkin/cas-bacnet-stack/issues/2032);
-see `TODO.md`. Do not read the four implemented BIBBs above as evidence
-DM-DAP-B works - today this device behaves as a B-SA.
+BACnet Stack proxies only on a device that routes (its router enabled with two
+or more ports, on a port with `Device_Address_Proxy_Enable` TRUE), and this
+example is not a router yet. The stack also has no function yet to keep the
+proxy table across a restart (stack #2032). The Device has no
+`Device_Address_Proxy_Table` and the Network Port no
+`Device_Address_Proxy_Enable`. See `TODO.md`. Do not read the four implemented
+BIBBs above as evidence DM-DAP-B works.
 
 ## 9. Networking options
 
@@ -290,4 +298,4 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 - [README.md](../README.md) - what this example is and how to build it.
 - [TUTORIAL.md](../TUTORIAL.md) - how to extend it, and how to keep this
   document honest when you do.
-- [TODO.md](../TODO.md) - the DM-DAP-B investigation and tracking issue.
+- [TODO.md](../TODO.md) - what stands between this example and a full B-DAP.

@@ -8,14 +8,16 @@ Guidance for AI coding agents working in this repository. See
 
 A **tutorial** C++ example that implements the BACnet **B-DAP (Device Address Proxy)**
 device profile using the CAS BACnet Stack. It is one of a series - one git repo
-per BACnet profile. B-DAP's required BIBB set (DS-RP-B, DS-WP-B, DM-DDB-B,
-DM-DOB-B) is identical to B-SA's, so the object model mirrors that example:
-three read-only sensor inputs plus three commandable output objects
-(WriteProperty, DS-WP-B). The profile's fifth BIBB, **DM-DAP-B** (Device
-Address Proxying, K.5.37), is NOT implemented: this is a **Blocked Example**
-on stack issue #2032 - the stack has never implemented device address
-proxying (stack CHANGELOG #2346), so today the device is effectively a B-SA.
-See `TODO.md` and do not add fake/stubbed support for it. The top priority is that
+per BACnet profile. B-DAP requires eight BIBBs (Annex L.7, and the stack's
+`docs/_manual/data/profile-bibb-matrix.json`): DS-RP-B, DS-WP-B, DM-DDB-A,
+DM-DDB-B, DM-DOB-B, DM-LM-B, NM-RC-B and DM-DAP-B. This example implements
+DS-RP-B, DS-WP-B, DM-DDB-B and DM-DOB-B: three read-only sensor inputs plus
+three commandable output objects (WriteProperty, DS-WP-B), the object model
+of B-SA-CPP. It is a **Blocked Example**: the stack (6.1.2) proxies only on a
+device whose physical router is enabled with two or more ports
+(`CASBACnetStackDLL.h`, the `BACnetStackSetting` DAB comment), this example
+is not a router yet, and keeping the proxy table over a restart still needs
+stack #2032. See `TODO.md` and do not add fake/stubbed support for proxying. The top priority is that
 the code reads like a tutorial a customer can learn from and copy-paste.
 Favour clarity over cleverness.
 
@@ -33,8 +35,8 @@ This repository is self-contained:
   hand-edit between the `OBJECTS-PROPERTIES` markers.
 - `docs/objects.json` - the input to that generator. Update it in the same change
   as any `main.cpp` change that adds an object or a `GetProperty*` branch.
-- `TODO.md` - the DM-DAP-B investigation and tracking issue; keep it current if
-  the stack ever gains the missing export.
+- `TODO.md` - the known gaps (the router rebuild, and stack #2032); keep it
+  current when the stack gains the missing export.
 - `submodules/cas-bacnet-stack/` - the **CAS BACnet Stack** as a git submodule
   (private; compiled from source). After cloning, run
   `git submodule update --init --recursive`.
@@ -64,8 +66,8 @@ commands above.
 ## Run
 
 ```bash
-./build/BACnetExampleBDAP [--port 47808] [--deviceID 389021]   # Linux/macOS
-.\build\Release\BACnetExampleBDAP.exe [--port 47808] [--deviceID 389021]   # Windows
+./build/BACnetExampleBDAP [--port 47808] [--deviceID 389021] [--deviceName <text>] [--xml]   # Linux/macOS
+.\build\Release\BACnetExampleBDAP.exe [--port 47808] [--deviceID 389021] [--deviceName <text>] [--xml]   # Windows
 ```
 
 Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1.
@@ -73,9 +75,13 @@ Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1
 ## Conventions
 
 - Device is named "Chipkin Example B-DAP"; objects use the series' colour names; vendor id 389.
-- Implement **only** the services and objects the B-DAP profile requires (DS-RP-B,
-  DS-WP-B, DM-DDB-B, DM-DOB-B; DM-DAP-B is documented as not implemented) - but
-  expose **every required property** of each object for Protocol_Revision 30.
+- Implement **only** the services and objects the B-DAP profile requires (today
+  DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B; DM-DDB-A, DM-LM-B, NM-RC-B and
+  DM-DAP-B are documented as not implemented) - but expose **every required
+  property** of each object for Protocol_Revision 30.
+- Keep internal stack names (source files, internal issue history, test-tool
+  runs) out of README, TODO, PICS and code comments; customers cannot see them.
+  Private stack issues are named "stack #NNNN", never linked.
 - Outputs are **commandable**: store the 16-slot `Priority_Array` +
   `Relinquish_Default` in the app (the `Commandable` struct); let the stack
   resolve `Present_Value`. Writes land via the `SetProperty*` callbacks (value)
@@ -104,6 +110,14 @@ There are no unit tests; verification is behavioural:
 5. If you changed the objects or their properties, regenerate `docs/PICS.md`
    (`python tools/gen-objects-properties.py BACnetProfileExample-B-DAP-CPP` from
    the series root) and confirm no row comes out flagged with ⚠.
+
+## Where the code came from
+
+Copy-source bookkeeping, kept here rather than in the customer-facing files:
+`main.cpp` started from B-SA-CPP (the sensor inputs, the commandable outputs
+and the `Commandable` struct), with B-SA's actuator simulation left out.
+`tests/discovery_test.py` was copied from B-SS-CPP; only the device instance,
+executable name, port and expected objects differ.
 
 ## Releasing
 

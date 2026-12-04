@@ -10,6 +10,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated to CAS BACnet Stack 6.x `83e04a2d` (6.1.2, 2026-12-02).
+- **README** in the series' section order, with links to bacnetstack.com (the
+  B-DAP profile, each BIBB, routing, building, presets, troubleshooting, the
+  references) and the regenerated profile table. The Blocked Example note says
+  what is true at 6.1.2: the stack proxies when it routes, this example has
+  not yet been rebuilt as a router, and the proxy table is not kept across a
+  restart (stack #2032). The commandable outputs section moved under "The
+  scenario". The Build section says why there is no
+  `STACK_OPTION_PROFILE_B_DAP` preset.
+- **main.cpp** sections numbered 1..5 by what they do; the property-callback,
+  Network Port and run-loop comments link the matching bacnetstack.com pages;
+  no internal stack file names or history notes.
+- **`--deviceName <text>`** sets the Device's `Object_Name` per unit, and
+  `--xml` (already listed by `--help`) now works.
+- **TODO, TUTORIAL, PICS, tests/README, AGENTS:** no private stack links,
+  internal names or test-tool runs; TODO lists the two gaps (the router
+  rebuild, and stack #2032). `docs/plan.md` removed.
+
+### Fixed
+
+- The BIBB set: B-DAP requires DS-RP-B, DS-WP-B, DM-DDB-A, DM-DDB-B, DM-DOB-B,
+  DM-LM-B, NM-RC-B and DM-DAP-B, not "the same four as B-SA". README, PICS and
+  `main.cpp` list all eight and mark the four this example does not implement.
+- `main.cpp` no longer says the stack has never implemented device address
+  proxying: it proxies on a device that routes.
+- `--help` no longer lists `--dcc-password`, which this example does not read.
+- The dead Network Port `APDU_Length` branch in `GetPropertyUnsignedInteger`
+  is removed: the stack answers it.
+- The Get-callback comment and TUTORIAL no longer say a declined
+  `Object_Name` reads "undefined" (it reads `Object <type>,<instance>`).
 
 ## [1.1.1] - 2026-11-02
 
