@@ -29,7 +29,8 @@ Multi-State Input) and three commandable output objects (Analog Output, Binary
 Output, Multi-State Output). It answers ReadProperty for every required
 property of every object, accepts WriteProperty to the commandable outputs'
 `Present_Value`, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It
-is not a router and proxies no devices (see section 8 and `TODO.md`). It is a
+is not a router and proxies no devices (see section 8 and `TODO.md`). It also
+executes DeviceCommunicationControl, an extra B-DAP does not require. It is a
 tutorial for implementers of the B-DAP profile.
 
 ## 2. BACnet standardized device profile (Annex L)
@@ -55,13 +56,13 @@ satisfies **B-GENERAL** (Annex L.8); that is subsumption, not a second claim.
 | DM-LM-B | Device Management - List Manipulation - B | ❌ not implemented - see `TODO.md` |
 | NM-RC-B | Network Management - Router Configuration - B | ❌ not implemented: not a router - see section 9 and `TODO.md` |
 | DM-DAP-B | Device Management - Device Address Proxying - B | ❌ not implemented - see section 8 and `TODO.md` |
+| DM-DCC-B | Device Management - DeviceCommunicationControl - B | ✅ supported; extra, not required by B-DAP |
 
-These eight are the BIBBs Annex L.7 requires of a B-DAP.
+The first eight are the BIBBs Annex L.7 requires of a B-DAP.
 
 No other BIBBs are supported. In particular this device does **not** support
 DS-RPM-B (ReadPropertyMultiple), DS-COV-B, any alarm and event (AE-*) BIBB,
-scheduling (SCHED-*), trending (T-*), or DM-DCC-B
-(DeviceCommunicationControl).
+scheduling (SCHED-*), trending (T-*), or DM-RD-B (ReinitializeDevice).
 
 ## 4. Application services supported
 
@@ -73,6 +74,7 @@ scheduling (SCHED-*), trending (T-*), or DM-DCC-B
 | I-Am | **yes** | - |
 | Who-Has | no | **yes** |
 | I-Have | **yes** | - |
+| DeviceCommunicationControl (extra, not required by B-DAP) | no | **yes** - with an optional password, set at start-up with `--dcc-password` (none by default). The deprecated DISABLE is refused with `service-request-denied`. |
 
 An unsolicited I-Am is broadcast to the local subnet at start-up, as well as in
 response to Who-Is.

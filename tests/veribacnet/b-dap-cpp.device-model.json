@@ -19,6 +19,11 @@
       "enabled": true,
       "id": "DM-DOB-B",
       "provenance": "user-entered"
+    },
+    {
+      "enabled": true,
+      "id": "DM-DCC-B",
+      "provenance": "user-entered"
     }
   ],
   "epicsHeader": {
@@ -36,7 +41,7 @@
     },
     "productDescription": {
       "provenance": "user-entered",
-      "value": "A BACnet/IP device built on the CAS BACnet Stack that presents three read-only sensor objects (Analog Input, Binary Input, Multi-State Input) and three commandable output objects (Analog Output, Binary Output, Multi-State Output). It answers ReadProperty for every required property of every object, accepts WriteProperty to the commandable outputs' Present_Value, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It does not implement DM-DAP-B. It is a tutorial for implementers of the B-DAP profile."
+      "value": "A BACnet/IP device built on the CAS BACnet Stack that presents three read-only sensor objects (Analog Input, Binary Input, Multi-State Input) and three commandable output objects (Analog Output, Binary Output, Multi-State Output). It answers ReadProperty for every required property of every object, accepts WriteProperty to the commandable outputs' Present_Value, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It does not implement DM-DAP-B. It also executes DeviceCommunicationControl, an extra B-DAP does not require. It is a tutorial for implementers of the B-DAP profile."
     },
     "productName": {
       "provenance": "user-entered",

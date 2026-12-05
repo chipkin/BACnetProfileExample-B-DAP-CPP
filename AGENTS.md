@@ -66,8 +66,8 @@ commands above.
 ## Run
 
 ```bash
-./build/BACnetExampleBDAP [--port 47808] [--deviceID 389021] [--deviceName <text>] [--xml]   # Linux/macOS
-.\build\Release\BACnetExampleBDAP.exe [--port 47808] [--deviceID 389021] [--deviceName <text>] [--xml]   # Windows
+./build/BACnetExampleBDAP [--port 47808] [--deviceID 389021] [--deviceName <text>] [--dcc-password <string>] [--xml]   # Linux/macOS
+.\build\Release\BACnetExampleBDAP.exe [--port 47808] [--deviceID 389021] [--deviceName <text>] [--dcc-password <string>] [--xml]   # Windows
 ```
 
 Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1.
@@ -79,6 +79,9 @@ Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1
   DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B; DM-DDB-A, DM-LM-B, NM-RC-B and
   DM-DAP-B are documented as not implemented) - but expose **every required
   property** of each object for Protocol_Revision 30.
+  The one exception is DM-DCC-B (DeviceCommunicationControl, `main.cpp`
+  section 5), an extra every example in the series carries; README and PICS
+  mark it "not required by B-DAP".
 - Keep internal stack names (source files, internal issue history, test-tool
   runs) out of README, TODO, PICS and code comments; customers cannot see them.
   Private stack issues are named "stack #NNNN", never linked.
@@ -95,7 +98,10 @@ Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1
 
 ## How to verify a change
 
-There are no unit tests; verification is behavioural:
+The Wire Tests in `tests/` automate part of this (README "Wire Tests"): discovery
+and DeviceCommunicationControl -
+`python3 tests/run_wire_tests.py --exe build/BACnetExampleBDAP`. Run them after any
+change. Beyond them, verification is behavioural:
 
 1. Build, then run one instance on a clear UDP port.
 2. With a BACnet client (e.g. the CAS BACnet Explorer), send **Who-Is** and

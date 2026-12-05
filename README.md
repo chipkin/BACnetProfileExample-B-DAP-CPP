@@ -39,7 +39,7 @@ accepts **WriteProperty** to its commandable outputs, and is discoverable via
 
 > **Versions:** this document describes **example v1.1.1**, built and verified
 > against **CAS BACnet Stack 6.0.23** (`6.x` @ `1e7dffe2b`), at
-> **Protocol_Revision 30**, with the vendored `common/` helper at **v3.6.1**.
+> **Protocol_Revision 30**, with the vendored `common/` helper at **v3.7.0**.
 > Running the example prints all three - if what it prints disagrees with this
 > line, trust the program and check `CHANGELOG.md`.
 
@@ -140,11 +140,12 @@ The example implements four of the eight BIBBs the **B-DAP (BACnet Device
 Address Proxy)** profile requires. This is **not** the full B-DAP profile; see
 [TODO.md](TODO.md) for what is missing. Because DS-RP-B/DM-DDB-B/DM-DOB-B are
 a superset of the **B-GENERAL** baseline, the device satisfies **B-GENERAL**
-too. That is subsumption, not a second claim.
+too. That is subsumption, not a second claim. It also carries one extra, marked
+as such, that the profile does not require.
 
 ### BIBBs (BACnet Interoperability Building Blocks)
 
-These eight are what the B-DAP profile requires.
+The first eight are what the B-DAP profile requires.
 
 | BIBB | Description | Supported |
 |------|-------------|:---------:|
@@ -156,9 +157,16 @@ These eight are what the B-DAP profile requires.
 | [DM-LM-B](https://bacnetstack.com/documentation/bibbs/dm-lm-b/) | Device Management - List Manipulation - B | ❌ not in this example - see [TODO.md](TODO.md) |
 | [NM-RC-B](https://bacnetstack.com/documentation/bibbs/nm-rc-b/) | Network Management - Router Configuration - B | ❌ not in this example: it is not a router - see [TODO.md](TODO.md) |
 | [DM-DAP-B](https://bacnetstack.com/documentation/bibbs/dm-dap-b/) | Device Management - Device Address Proxying - B | ❌ blocked: needs the router, and the table is not kept across a restart (stack #2032) - see [TODO.md](TODO.md) |
+| [DM-DCC-B](https://bacnetstack.com/documentation/bibbs/dm-dcc-b/) | Device Management - DeviceCommunicationControl - B (extra, not required by B-DAP) | ✅ |
 
 The stack implements DM-DDB-A, DM-LM-B and NM-RC-B; this example does not use
 them yet, because they come with rebuilding it as a router.
+
+The extra, DM-DCC-B, lets a management station tell the device to stop and
+resume initiating messages
+([DeviceCommunicationControl](https://bacnetstack.com/documentation/using-the-stack/device-communication-control/)).
+A B-DAP does not have to support it. Section 5 of [`main.cpp`](main.cpp) is all
+of it, so you can drop it if your device does not want it.
 
 ### Services (executed / B-side)
 
@@ -168,6 +176,7 @@ them yet, because they come with rebuilding it as a router.
 | WriteProperty | Accepts writes to the commandable outputs' Present_Value (DS-WP-B). |
 | Who-Is / I-Am | Answers Who-Is with I-Am, and broadcasts an I-Am on start-up (DM-DDB-B). |
 | Who-Has / I-Have | Answers Who-Has with I-Have (DM-DOB-B). |
+| DeviceCommunicationControl | Stops/resumes initiating messages, with an optional password (DM-DCC-B, extra). |
 
 ### Object types
 
@@ -282,7 +291,7 @@ Expected output:
 ```
 BACnet B-DAP (Device Address Proxy) Example - C++ v1.1.1
 CAS BACnet Stack version: 6.0.23.0
-Common helper (common/) version: 3.6.1
+Common helper (common/) version: 3.7.0
 FYI: Listening for BACnet/IP on UDP port 47808 (Network Port 1).
 TX 21 bytes to 192.168.3.255:47808 (broadcast) (Network Port 1) - Unconfirmed: I-Am
 FYI: Device 389021 ("Chipkin Example B-DAP") ready. Vendor ID 389. Press 'h' for help.
@@ -312,6 +321,7 @@ firewall. To use a different port, pass `--port` (see below).
 | `--port <n>` | `47808` | UDP port to listen on (BACnet/IP). |
 | `--deviceID <n>` | `389021` | The device's BACnet instance number (BACnet requires this to be configurable). |
 | `--deviceName <text>` | `Chipkin Example B-DAP` | The Device object's `Object_Name`, 1..255 bytes, no control characters. It must be unique across the BACnet internetwork, so give every unit its own (BACnet requires it to be configurable, like the instance). An invalid value prints a warning and keeps the default. |
+| `--dcc-password <string>` | `""` (none) | The password DeviceCommunicationControl requires. Empty accepts any request. It crosses the wire in plaintext: a guard against accidents, not security. |
 | `--xml` | off | Print every received and sent BACnet message as an indented XML block instead of a one-line summary (very verbose; for protocol debugging). |
 | `--help`, `-h` | - | Show usage and exit. |
 | `--version` | - | Print the example, stack, and `common/` helper versions, then exit. |
@@ -361,6 +371,10 @@ Use a BACnet client such as the
 8. **No proxying** - this example does not answer Who-Is on behalf of any
    other device, and its Network Port has no `Device_Address_Proxy_Enable`;
    see the Blocked Example note and [TODO.md](TODO.md).
+9. **DeviceCommunicationControl** (the extra) `disable-initiation` -> accepted;
+   the device still answers reads. (The plain `disable` is answered
+   `service-request-denied` at Protocol_Revision >= 20 - a deprecation the
+   stack applies, not a quirk of this example.)
 
 For a property-by-property review against the conformance statement, see
 [TUTORIAL.md](TUTORIAL.md).
@@ -374,6 +388,7 @@ outside, as a real controller would. Python 3 standard library only.
 | Script | What it proves |
 |--------|----------------|
 | `discovery_test.py` | Who-Is, the Device's `Object_List`, then for every object its `Property_List` and a ReadProperty of every property it lists - every read comes back as a value; an Error, Reject or Abort fails the run. |
+| `dcc_test.py` | **The extra, DM-DCC-B.** Started with `--dcc-password`: a wrong or missing password is refused with `password-failure`, the deprecated `disable` with `service-request-denied`; `disable-initiation` and `enable` with the right password are accepted, and the device keeps answering reads and Who-Is. Started without it, no password is needed. |
 
 Run them all:
 

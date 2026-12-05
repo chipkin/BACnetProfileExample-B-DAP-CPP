@@ -7,8 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **DeviceCommunicationControl (DM-DCC-B), an extra B-DAP does not require.**
+  `main.cpp` section 5 checks the optional password with common/'s
+  `PasswordMatches` and accepts enable and disable-initiation; the README, PICS
+  and VeriBACnet project files mark it "not required by B-DAP".
+- **`--dcc-password <string>`** sets that password at start-up (default empty:
+  no password required). `--help` lists it.
+- **`tests/dcc_test.py`**: a wrong or missing password is refused with
+  `password-failure`, the deprecated `disable` with `service-request-denied`;
+  disable-initiation and enable with the right password are accepted and the
+  device keeps answering reads and Who-Is. Run by `run_wire_tests.py`.
+
 ### Changed
 
+- `common/` updated to 3.7.0 (shared password check, `--help` hook).
+- **`tests/discovery_test.py`** describes its three named Network Port reads
+  instead of citing issue numbers, in its comments and check messages.
 - Updated to CAS BACnet Stack 6.x `83e04a2d` (6.1.2, 2026-12-02).
 - **README** in the series' section order, with links to bacnetstack.com (the
   B-DAP profile, each BIBB, routing, building, presets, troubleshooting, the
@@ -18,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   restart (stack #2032). The commandable outputs section moved under "The
   scenario". The Build section says why there is no
   `STACK_OPTION_PROFILE_B_DAP` preset.
-- **main.cpp** sections numbered 1..5 by what they do; the property-callback,
+- **main.cpp** sections numbered 1..6 by what they do; the property-callback,
   Network Port and run-loop comments link the matching bacnetstack.com pages;
   no internal stack file names or history notes.
 - **`--deviceName <text>`** sets the Device's `Object_Name` per unit, and
@@ -34,7 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `main.cpp` list all eight and mark the four this example does not implement.
 - `main.cpp` no longer says the stack has never implemented device address
   proxying: it proxies on a device that routes.
-- `--help` no longer lists `--dcc-password`, which this example does not read.
 - The dead Network Port `APDU_Length` branch in `GetPropertyUnsignedInteger`
   is removed: the stack answers it.
 - The Get-callback comment and TUTORIAL no longer say a declined
