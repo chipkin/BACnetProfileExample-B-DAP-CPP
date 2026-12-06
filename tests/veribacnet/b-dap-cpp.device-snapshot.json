@@ -1,6 +1,7 @@
 {
-  "capturedAt": "2026-10-26T11:08:53.270Z",
+  "capturedAt": "2026-12-06T06:09:11.003Z",
   "derivedBibbs": [
+    "DM-DCC-B",
     "DM-DDB-B",
     "DM-DOB-B",
     "DS-RP-B",
@@ -8,14 +9,16 @@
   ],
   "errors": [],
   "iam": {
+    "address": "127.0.0.1",
     "deviceInstance": 389021,
     "maxApdu": 1476,
+    "port": 47843,
     "segmentation": "both",
     "vendorId": 389
   },
   "identity": {
     "applicationSoftwareVersion": "1.1.1",
-    "firmwareRevision": "6.0.23.0",
+    "firmwareRevision": "6.1.2.0",
     "modelName": "CAS BACnet Stack Example - B-DAP",
     "objectName": "Chipkin Example B-DAP",
     "protocolRevision": 30,
@@ -516,7 +519,7 @@
           "status": "ok",
           "value": {
             "tag": "characterString",
-            "value": "Chipkin CAS BACnet Stack example - B-DAP (Device Address Proxy) profile. DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B: read-only sensor inputs and commandable outputs. DM-DAP-B is not implemented; see TODO.md."
+            "value": "Chipkin CAS BACnet Stack example - B-DAP (Device Address Proxy) profile, blocked: not a router, proxies no devices. DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B: read-only sensor inputs and commandable outputs."
           }
         },
         "deviceAddressBinding": {
@@ -530,7 +533,7 @@
           "status": "ok",
           "value": {
             "tag": "characterString",
-            "value": "6.0.23.0"
+            "value": "6.1.2.0"
           }
         },
         "maxApduLengthAccepted": {
@@ -744,7 +747,7 @@
               false,
               true,
               false,
-              false,
+              true,
               false,
               false,
               false,
@@ -1108,6 +1111,27 @@
             "value": 47843
           }
         },
+        "bbmdAcceptFdRegistrations": {
+          "status": "ok",
+          "value": {
+            "tag": "boolean",
+            "value": false
+          }
+        },
+        "bbmdBroadcastDistributionTable": {
+          "status": "ok",
+          "value": {
+            "tag": "characterString",
+            "value": "host-specific (not recorded)"
+          }
+        },
+        "bbmdForeignDeviceTable": {
+          "status": "ok",
+          "value": {
+            "tag": "characterString",
+            "value": "host-specific (not recorded)"
+          }
+        },
         "changesPending": {
           "status": "ok",
           "value": {
@@ -1312,6 +1336,9 @@
         "bacnetIpMode",
         "ipSubnetMask",
         "bacnetIpUdpPort",
+        "bbmdAcceptFdRegistrations",
+        "bbmdBroadcastDistributionTable",
+        "bbmdForeignDeviceTable",
         "changesPending",
         "command",
         "fdBbmdAddress",
@@ -1332,6 +1359,7 @@
   "servicesSupported": [
     "readProperty",
     "writeProperty",
+    "deviceCommunicationControl",
     "iAm",
     "iHave",
     "whoHas",
