@@ -3,7 +3,7 @@ BACnet Protocol Implementation Conformance Statement
 Vendor Name: "Chipkin Automation Systems"
 Product Name: "CAS BACnet Stack Example - B-DAP"
 Product Model Number: "CAS BACnet Stack Example - B-DAP"
-Product Description: "A BACnet/IP device built on the CAS BACnet Stack that presents three read-only sensor objects (Analog Input, Binary Input, Multi-State Input) and three commandable output objects (Analog Output, Binary Output, Multi-State Output). It answers ReadProperty for every required property of every object, accepts WriteProperty to the commandable outputs' Present_Value, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It does not implement DM-DAP-B. It is a tutorial for implementers of the B-DAP profile."
+Product Description: "A BACnet/IP device built on the CAS BACnet Stack that presents three read-only sensor objects (Analog Input, Binary Input, Multi-State Input) and three commandable output objects (Analog Output, Binary Output, Multi-State Output). It answers ReadProperty for every required property of every object, accepts WriteProperty to the commandable outputs' Present_Value, and is discoverable by Who-Is / I-Am and Who-Has / I-Have. It does not implement DM-DAP-B. It also executes DeviceCommunicationControl, an extra B-DAP does not require. It is a tutorial for implementers of the B-DAP profile."
 
 BACnet Standardized Device Profiles Supported:
 {
@@ -16,12 +16,14 @@ DS-RP-B
 DS-WP-B
 DM-DDB-B
 DM-DOB-B
+DM-DCC-B
 }
 
 BACnet Standard Application Services Supported:
 {
 ReadProperty Execute
 WriteProperty Execute
+DeviceCommunicationControl Execute
 IAm Initiate
 IHave Initiate
 WhoHas Execute
@@ -138,16 +140,16 @@ object-name: "Chipkin Example B-DAP"
 object-type: DEVICE
 apdu-segment-timeout: 5000
 apdu-timeout: 10000
-application-software-version: "1.1.1"
-description: "Chipkin CAS BACnet Stack example - B-DAP (Device Address Proxy) profile. DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B: read-only sensor inputs and commandable outputs. DM-DAP-B is not implemented; see TODO.md."
+application-software-version: "1.2.0"
+description: "Chipkin CAS BACnet Stack example - B-DAP (Device Address Proxy) profile, blocked: not a router, proxies no devices. DS-RP-B, DS-WP-B, DM-DDB-B, DM-DOB-B: read-only sensor inputs and commandable outputs."
 device-address-binding: ?
-firmware-revision: "6.0.23.0"
+firmware-revision: "6.3.0.0"
 max-apdu-length-accepted: 1476
 model-name: "CAS BACnet Stack Example - B-DAP"
 number-of-apdu-retries: 3
 object-list: {(analog-input, 1), (analog-output, 1), (binary-input, 1), (binary-output, 1), (device, 389021), (multi-state-input, 1), (multi-state-output, 1), (network-port, 1)}
 protocol-object-types-supported: (T,T,F,T,T,F,F,F,T,F,F,F,F,T,T,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,T,F,F,F,F,F,F,F,F)
-protocol-services-supported: (F,F,F,F,F,F,F,F,F,F,F,F,T,F,F,T,F,F,F,F,F,F,F,F,F,F,T,T,F,F,F,F,F,T,T,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F)
+protocol-services-supported: (F,F,F,F,F,F,F,F,F,F,F,F,T,F,F,T,F,T,F,F,F,F,F,F,F,F,T,T,F,F,F,F,F,T,T,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F)
 protocol-version: 1
 segmentation-supported: SEGMENTED-BOTH
 system-status: OPERATIONAL
@@ -195,6 +197,9 @@ ip-dns-server: "host-specific (not recorded)"
 bacnet-ip-mode: NORMAL
 ip-subnet-mask: "host-specific (not recorded)"
 bacnet-ip-udp-port: 47843
+bbmd-accept-fd-registrations: FALSE
+bbmd-broadcast-distribution-table: {}
+bbmd-foreign-device-table: {}
 changes-pending: FALSE
 command: IDLE
 fd-bbmd-address: "host-specific (not recorded)"

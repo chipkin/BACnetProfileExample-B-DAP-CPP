@@ -1,89 +1,54 @@
-# TODO
+# TODO - known gaps
 
-## Blocked: DM-DAP-B (Device Management - Device Address Proxying - B)
+At v1.1.1, CAS BACnet Stack `6.x` @ `1e7dffe2b` (6.0.23). Re-check every entry
+whenever the stack version changes.
 
-This is a **Blocked Example**, blocked on
-[chipkin/cas-bacnet-stack#2032](https://github.com/chipkin/cas-bacnet-stack/issues/2032).
-Today it behaves as a B-SA: a single, non-routing BACnet/IP device. It does
-not perform the B-DAP Profile Function.
+**This is a Blocked Example.** What a B-DAP is for, answering a Who-Is with an
+I-Am on behalf of each device on a proxied network (DM-DAP-B, ANSI/ASHRAE
+135-2024 Annex L.7.7, clause 19.9), needs items 1 and 2. Item 1 is work in this
+repository; item 2 is a part of the stack that is not on its public API yet.
+The README's Blocked Example note describes what the example does today.
 
-### What B-DAP needs
+What B-DAP requires (Annex L.7): DS-RP-B, DS-WP-B, DM-DDB-A, DM-DDB-B,
+DM-DOB-B, DM-LM-B, NM-RC-B and DM-DAP-B. This example implements DS-RP-B,
+DS-WP-B, DM-DDB-B and DM-DOB-B.
 
-- **The profile.** Annex L.7.7: "A B-DAP is a BACnet network router that
-  provides device address proxying for one or more directly connected
-  networks."
-- **The BIBB is DM-DAP-B, Device Address Proxying** (Annex K.5.37), not
-  "Dynamic Address Binding". (The Annex L profile table in 135-2024 prints the
-  entry as "DM-DAB-B"; Annex K defines no BIBB by that name, and K.5.37
-  DM-DAP-B is the one that matches the profile's description. Earlier versions
-  of this file used the misprint.) K.5.37: "The B device implements proxying
-  functionality and provides I-Am messages on behalf of proxied devices." It
-  also requires the `Device_Address_Proxy_Enable` property of the Network
-  Port, the `Device_Address_Proxy_Table` property of the Device (at least 128
-  entries per proxied network), execution of ReadRange, and NM-RC-B.
-- **The behaviour** (clause 19.9.1.1): when `Device_Address_Proxy_Enable` is
-  TRUE, the router "shall respond with a unicast I-Am unconfirmed request for
-  each device on the proxied network that is in the Device object's
-  Device_Address_Proxy_Table and matches the device range parameters of a
-  Who-Is request", as if the proxied device had sent it.
+(The 135-2024 Annex L.7 table prints the proxying BIBB as "DM-DAB-B". Annex K
+defines no BIBB by that name; K.5.37 DM-DAP-B, Device Address Proxying, is the
+one that matches the profile.)
 
-### What the stack does and does not do yet (at v1.1.1, Stack Pin `6.x` @ `1e7dffe2b`)
+## 1. This example is not a router (NM-RC-B, DM-DAP-B, DM-DDB-A, DM-LM-B)
 
-At the previous release's Stack Pin (`6.x` @ `69b6249f`) the CAS BACnet Stack
-did not perform device address proxying. The Stack Pin of this release does
-([chipkin/cas-bacnet-stack#4560](https://github.com/chipkin/cas-bacnet-stack/issues/4560),
-closed): a device whose own router is enabled (two or more router ports)
-performs the clause 19.9.1 proxying. Its Device gains
-`Device_Address_Proxy_Table` and `Max_Proxied_I_Ams_Per_Second`, each Network
-Port gains `Device_Address_Proxy_Enable` (default FALSE) and
-`Device_Address_Proxy_Timeout`, and a port proxies once its own
-`Device_Address_Proxy_Enable` is TRUE.
+- **What:** the CAS BACnet Stack proxies while the device is a router: its
+  router is enabled (`BACnetStack_AddRouterPort()` for two or more ports, then
+  `BACnetStack_SetRouterEnabled()`), and a port proxies when it has a network
+  number, `Device_Address_Proxy_Enable` TRUE and a non-zero
+  `Device_Address_Proxy_Timeout`. The Device then has
+  `Device_Address_Proxy_Table` and `Max_Proxied_I_Ams_Per_Second`. This example
+  has one BACnet/IP port and does not route, so none of that switches on: its
+  Device and Network Port list none of the proxy properties, and it answers a
+  Who-Is only for itself.
+- **Next step:** rebuild the example on
+  [B-RTR-CPP](https://github.com/chipkin/BACnetProfileExample-B-RTR-CPP): two
+  ports, the router enabled, `Device_Address_Proxy_Enable` TRUE on the proxied
+  port. Enable AddListElement / RemoveListElement (DM-LM-B: a client edits the
+  proxy table) and send Who-Is (DM-DDB-A). Add a Wire Test with a Python client
+  on one network and a device on the proxied one, which must be found through
+  the proxy. The commandable outputs (and the README section on them) can
+  then go, if the router's own writable properties, such as
+  `Device_Address_Proxy_Enable`, demonstrate DS-WP-B.
+- **Routing reference:**
+  <https://bacnetstack.com/documentation/data-links/overview/> and
+  <https://bacnetstack.com/documentation/api-reference/routing/>.
 
-What is still missing before this example can perform B-DAP:
+## 2. The proxy table is not kept across a restart (DM-DAP-B)
 
-- **This example is not a router.** It has one BACnet/IP port and does not
-  claim NM-RC-B, so the stack's proxying never switches on here. Reworking it
-  into a router with a proxied network is the next step in this repository.
-- **Keeping the proxy table over a restart** needs the customer export asked
-  for in #2032, which is still open.
+Tracked by the stack team as stack #2032 (still open at 6.3.0).
 
-### Status (2026-10-15)
-
-The stack owner ruled on #2032 in the #2159 session-D pass (stack PR #3937,
-commit `aeaa1a37e`, in this Stack Pin): #2032 is **split into its own work
-package** and stays open. #3937 only removed stale header text that named the
-long-gone `SetDABHeartbeatBroadcast`; it added no export and no proxying. The
-package proposed in
-[#2032's comments](https://github.com/chipkin/cas-bacnet-stack/issues/2032) is a
-device-address-proxy engine in the network layer plus customer exports to
-configure it and restore its table, and it covers everything K.5.37 asks for:
-`Device_Address_Proxy_Enable` / `_Timeout` on every Network Port type,
-`Device_Address_Proxy_Table` and `Max_Proxied_I_Ams_Per_Second` on the Device,
-and the clause 19.9.1 behaviour. This example stays blocked on #2032 until that
-package lands; no separate child issue has been filed.
-
-### Status (2026-11-02, v1.1.1, Stack Pin `6.x` @ `1e7dffe2b`)
-
-Still blocked on #2032. The router behaviour of clause 19.9.1 (#4560) is in
-this Stack Pin, but it applies only to a device that routes, and this example
-does not. Because the example is not a router, its Device and Network Port are
-expected to list none of the proxy properties and a Who-Is for a range other
-than the device's own to get no answer, as they did at `69b6249f`; that was
-not re-read from the running example at this pin.
-
-### What this example does instead
-
-Implements DS-RP-B, DS-WP-B, DM-DDB-B and DM-DOB-B (see README "Verify"),
-and leaves DM-DAP-B unimplemented rather than fake it. It does not route and
-does not claim NM-RC-B. No `BACNET_STACK_TESTTOOL` code path is used anywhere
-in this repository.
-
-### Known gaps in this example (ref: `chipkin/cas-bacnet-stack#2032`)
-
-- DM-DAP-B, DM-DDB-A, DM-LM-B and NM-RC-B are not claimed; the device does not
-  route. The stack's router proxying
-  (chipkin/cas-bacnet-stack#4560, closed) is in this Stack Pin; reworking the
-  example into a router that uses it is not done yet.
-- The BTL run has no FAIL. Rows 10.2.9 to 10.2.12 are skipped (fixtures and
-  `servicesExecuted` gates a customer project cannot meet) and 10.2.13 / 10.2.14
-  have no script in the BTL test set.
+- **What:** the stack builds `Device_Address_Proxy_Table` from the I-Ams it
+  hears, and no function on its public API lets the application save the table
+  and restore it after a restart.
+- **No workaround in this repository:** the example uses only the stack's
+  public API.
+- **When it is fixed:** with item 1 done, save the table and restore it at
+  start-up, claim DM-DAP-B and B-DAP, and remove the Blocked Example note.
