@@ -13,7 +13,7 @@ per BACnet profile. B-DAP requires eight BIBBs (Annex L.7, and the stack's
 DM-DDB-B, DM-DOB-B, DM-LM-B, NM-RC-B and DM-DAP-B. This example implements
 DS-RP-B, DS-WP-B, DM-DDB-B and DM-DOB-B: three read-only sensor inputs plus
 three commandable output objects (WriteProperty, DS-WP-B), the object model
-of B-SA-CPP. It is a **Blocked Example**: the stack (6.1.2) proxies only on a
+of B-SA-CPP. It is a **Blocked Example**: the stack (6.3.0) proxies only on a
 device whose physical router is enabled with two or more ports
 (`CASBACnetStackDLL.h`, the `BACnetStackSetting` DAB comment), this example
 is not a router yet, and keeping the proxy table over a restart still needs

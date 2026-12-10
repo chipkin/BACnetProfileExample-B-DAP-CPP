@@ -43,7 +43,7 @@ one that matches the profile.)
 
 ## 2. The proxy table is not kept across a restart (DM-DAP-B)
 
-Tracked by the stack team as stack #2032 (still open at 6.1.2).
+Tracked by the stack team as stack #2032 (still open at 6.3.0).
 
 - **What:** the stack builds `Device_Address_Proxy_Table` from the I-Ams it
   hears, and no function on its public API lets the application save the table
