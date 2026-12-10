@@ -51,7 +51,7 @@
   "discovered": {
     "capturedAt": "2026-10-21T22:36:43.526Z",
     "readDeviceProperties": {
-      "applicationSoftwareVersion": "1.1.1",
+      "applicationSoftwareVersion": "1.2.0",
       "firmwareRevision": "6.3.0.0",
       "modelName": "CAS BACnet Stack Example - B-DAP",
       "objectName": "Chipkin Example B-DAP",
@@ -70,7 +70,7 @@
     ]
   },
   "identity": {
-    "applicationSoftwareVersion": "1.1.1",
+    "applicationSoftwareVersion": "1.2.0",
     "deviceInstance": 389021,
     "firmwareRevision": "6.3.0.0",
     "modelName": "CAS BACnet Stack Example - B-DAP",
