@@ -1,6 +1,6 @@
 # TODO - known gaps
 
-At v1.2.0, CAS BACnet Stack `6.x` @ `343774c8d` (6.3.0). Re-check every entry
+At v1.2.0, CAS BACnet Stack `6.x` @ `1cafa459b` (6.4.0). Re-check every entry
 whenever the stack version changes.
 
 **This is a Blocked Example.** What a B-DAP is for, answering a Who-Is with an
@@ -43,7 +43,7 @@ one that matches the profile.)
 
 ## 2. The proxy table is not kept across a restart (DM-DAP-B)
 
-Tracked by the stack team as stack #2032 (still open at 6.3.0).
+Tracked by the stack team as stack #2032 (still open at 6.4.0).
 
 - **What:** the stack builds `Device_Address_Proxy_Table` from the I-Ams it
   hears, and no function on its public API lets the application save the table
